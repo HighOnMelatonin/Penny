@@ -1,4 +1,4 @@
-package com.example.penny.ui.theme
+package com.penny.ui.theme
 
 import android.app.Activity
 import android.os.Build

@@ -4,13 +4,13 @@ plugins {
 }
 
 android {
-    namespace = "com.example.penny"
+    namespace = "com.penny"
     compileSdk {
         version = release(37)
     }
 
     defaultConfig {
-        applicationId = "com.example.penny"
+        applicationId = "com.penny"
         minSdk = 37
         targetSdk = 37
         versionCode = 1

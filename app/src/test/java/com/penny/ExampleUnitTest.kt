@@ -1,4 +1,4 @@
-package com.example.penny
+package com.penny
 
 import org.junit.Test
 
