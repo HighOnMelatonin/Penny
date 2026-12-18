@@ -1,0 +1,44 @@
+-- Append-only event log. Rows are only ever inserted: the triggers below reject any UPDATE or
+-- DELETE, and no such queries exist. Totals are always computed from these rows (see :core).
+CREATE TABLE event_log (
+    id TEXT NOT NULL PRIMARY KEY,   -- UUID
+    device_id TEXT NOT NULL,        -- UUID of the install that created the event
+    timestamp_ms INTEGER NOT NULL,  -- epoch milliseconds
+    counter INTEGER NOT NULL,       -- Lamport counter, for ordering
+    cycle_id TEXT,                  -- id of the CycleStarted event of the event's cycle
+    ledger TEXT NOT NULL,           -- "me" or "family"
+    type TEXT NOT NULL,             -- payload type name, e.g. "Withdrawn"
+    payload TEXT NOT NULL           -- payload as JSON
+);
+
+CREATE INDEX event_log_order ON event_log(timestamp_ms, counter, device_id);
+
+CREATE TRIGGER event_log_no_update BEFORE UPDATE ON event_log
+BEGIN
+    SELECT RAISE(ABORT, 'event_log is append-only');
+END;
+
+CREATE TRIGGER event_log_no_delete BEFORE DELETE ON event_log
+BEGIN
+    SELECT RAISE(ABORT, 'event_log is append-only');
+END;
+
+-- Small key/value settings for this install, e.g. the device ID.
+CREATE TABLE meta (
+    key TEXT NOT NULL PRIMARY KEY,
+    value TEXT NOT NULL
+);
+
+selectAll:
+SELECT * FROM event_log
+ORDER BY timestamp_ms, counter, device_id;
+
+insert:
+INSERT INTO event_log(id, device_id, timestamp_ms, counter, cycle_id, ledger, type, payload)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?);
+
+getMeta:
+SELECT value FROM meta WHERE key = ?;
+
+putMetaIfAbsent:
+INSERT OR IGNORE INTO meta(key, value) VALUES (?, ?);
