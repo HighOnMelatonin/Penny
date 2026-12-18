@@ -1,3 +1,4 @@
 <resources>
     <string name="app_name">Penny</string>
+    <string name="later_widget_description">What\'s left in the Later pool, with −$100 and Undo</string>
 </resources>
